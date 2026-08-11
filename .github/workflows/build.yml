@@ -1,0 +1,84 @@
+name: build
+
+on:
+  push:
+    branches: [ci-build]
+  workflow_dispatch:
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: false
+          install: git make patch
+
+      - name: Build openconnect and dependencies
+        env:
+          BUILD_TYPE: Release
+          BUILD_DIR: build
+        run: ./contrib/build_deps_mingw@msys2.sh
+
+      - name: Build GUI and installer package
+        env:
+          BUILD_TYPE: Release
+          BUILD_DIR: build
+          TARGET: package
+        run: ./contrib/build_mingw@msys2.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openconnect-gui-windows-x64
+          path: |
+            build/openconnect-gui*.exe
+            build/openconnect-gui*.exe.sha512
+          if-no-files-found: error
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            arch: arm64
+          - os: macos-13
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_UPGRADE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: brew install cmake pkg-config qt@6 openconnect
+
+      - name: Build
+        run: |
+          mkdir -p build
+          cd build
+          cmake .. -DQt6_DIR="$(brew --prefix qt6)/lib/cmake/Qt6" -DCMAKE_BUILD_TYPE=Release
+          cmake --build . --config Release
+
+      - name: Bundle Qt frameworks (macdeployqt, dmg)
+        continue-on-error: true
+        run: |
+          cd build/bin
+          "$(brew --prefix qt6)/bin/macdeployqt" openconnect-gui.app -dmg
+          ls -la
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openconnect-gui-macos-${{ matrix.arch }}
+          path: |
+            build/bin/
+          if-no-files-found: error
