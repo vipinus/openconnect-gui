@@ -39,6 +39,7 @@ public:
 private slots:
     void on_buttonBox_accepted();
     void on_buttonBox_rejected();
+    void on_gatewayEdit_editingFinished();
     void on_userCertButton_clicked();
     void on_userKeyButton_clicked();
     void on_caCertButton_clicked();

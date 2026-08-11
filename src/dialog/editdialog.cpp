@@ -20,6 +20,7 @@
 #include "editdialog.h"
 #include "VpnProtocolModel.h"
 #include "common.h"
+#include "gateway_url.h"
 #include "server_storage.h"
 #include "ui_editdialog.h"
 #include <QFileDialog>
@@ -268,7 +269,7 @@ void EditDialog::on_buttonBox_accepted()
     }
     ss->set_label(ui->nameEdit->text());
     ss->set_username(ui->usernameEdit->text());
-    ss->set_server_gateway(ui->gatewayEdit->text());
+    ss->set_server_gateway(with_https_scheme(ui->gatewayEdit->text()));
     ss->set_batch_mode(ui->batchModeBox->isChecked());
     ss->set_minimize(ui->minimizeBox->isChecked());
     ss->set_proxy(ui->useProxyBox->isChecked());
@@ -302,6 +303,14 @@ void EditDialog::on_buttonBox_accepted()
 void EditDialog::on_buttonBox_rejected()
 {
     this->reject();
+}
+
+void EditDialog::on_gatewayEdit_editingFinished()
+{
+    const QString gateway = with_https_scheme(ui->gatewayEdit->text());
+    if (gateway != ui->gatewayEdit->text()) {
+        ui->gatewayEdit->setText(gateway);
+    }
 }
 
 void EditDialog::on_userCertButton_clicked()

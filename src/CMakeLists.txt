@@ -9,6 +9,7 @@ set(${PROJECT_NAME}_SRCS
     common.h
     config.h.in
     cryptdata.cpp
+    gateway_url.h
     dialog/MyCertMsgBox.cpp
     dialog/MyInputDialog.cpp
     dialog/MyMsgBox.cpp

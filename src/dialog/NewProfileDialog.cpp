@@ -3,6 +3,7 @@
 
 #include "VpnProtocolModel.h"
 
+#include "gateway_url.h"
 #include "server_storage.h"
 
 #include <QPushButton>
@@ -100,12 +101,20 @@ void NewProfileDialog::on_lineEditName_textChanged(const QString&)
 
 void NewProfileDialog::on_lineEditGateway_textChanged(const QString& text)
 {
-    QUrl url(text, QUrl::StrictMode);
+    QUrl url(with_https_scheme(text), QUrl::StrictMode);
     if (ui->checkBoxCustomize->isChecked() == false && (url.isValid() || text.isEmpty())) {
         updateName(url);
     }
 
     updateButtons();
+}
+
+void NewProfileDialog::on_lineEditGateway_editingFinished()
+{
+    const QString gateway = with_https_scheme(ui->lineEditGateway->text());
+    if (gateway != ui->lineEditGateway->text()) {
+        ui->lineEditGateway->setText(gateway);
+    }
 }
 
 #define PREFIX "server:"
@@ -146,7 +155,7 @@ void NewProfileDialog::on_buttonBox_accepted()
 {
     auto ss{ std::make_unique<StoredServer>() };
     ss->set_label(ui->lineEditName->text());
-    ss->set_server_gateway(ui->lineEditGateway->text());
+    ss->set_server_gateway(with_https_scheme(ui->lineEditGateway->text()));
     ss->set_protocol_name(ui->protocolComboBox->currentData(ROLE_PROTOCOL_NAME).toString());
     ss->save();
 

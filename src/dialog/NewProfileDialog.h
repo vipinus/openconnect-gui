@@ -30,6 +30,7 @@ private slots:
     void on_checkBoxCustomize_toggled(bool checked);
     void on_lineEditName_textChanged(const QString&);
     void on_lineEditGateway_textChanged(const QString& text);
+    void on_lineEditGateway_editingFinished();
 
     void on_buttonBox_clicked(QAbstractButton* button);
     void on_buttonBox_accepted();

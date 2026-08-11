@@ -21,6 +21,7 @@
 #include "NewProfileDialog.h"
 #include "config.h"
 #include "editdialog.h"
+#include "gateway_url.h"
 #include "logdialog.h"
 #include "openconnect-gui.h"
 #include "server_storage.h"
@@ -779,12 +780,11 @@ void MainWindow::on_connectClicked()
     name = ui->serverList->currentText();
     rval = ss->load(name);
     if (rval == 0) { // new entry
-        // remove http?:// from string
+        // complete a missing https:// scheme; keep a plain
+        // "host[:port]" entry as the profile name
+        turl = QUrl::fromUserInput(with_https_scheme(name));
         if (name.contains("/")) {
-            turl = QUrl::fromUserInput(name);
             name = NewProfileDialog::urlToName(turl);
-        } else {
-            turl = QUrl::fromUserInput("https://" + name);
         }
 
         if (turl.isValid() == false) {
@@ -813,11 +813,7 @@ void MainWindow::on_connectClicked()
         }
     } else {
         name = ss->get_server_gateway();
-        if (name.contains("https://", Qt::CaseInsensitive)) {
-            turl.setUrl(ss->get_server_gateway());
-        } else {
-            turl.setUrl("https://" + ss->get_server_gateway());
-        }
+        turl.setUrl(with_https_scheme(name));
     }
 
     query.setUrl(turl);
